@@ -143,7 +143,7 @@ Etapami, żeby nie zatrzymać bieżącej pracy:
 | Etap | Co | Efekt |
 |---|---|---|
 | **a** | Wyzwalacz DDL na DEV + kod pakietów w Gicie | od razu widać, kto co nadpisał; kod ma historię |
-| **b** | Pull Requesty i akceptacja szefa | zmiany są przeglądane przed scaleniem |
+| **b** | Pull Requesty i akceptacja recenzenta | zmiany są przeglądane przed scaleniem |
 | **c** | Baseline + `changelog-sync` na TEST; wdrożenia na TEST przez narzędzie | koniec ręcznych skryptów na TEST |
 | **d** | To samo na PROD | powtarzalne, udokumentowane wydania |
 | **e** | (opcjonalnie) osobne schematy deweloperskie zamiast wspólnego DEV | koniec nadpisywania się nawzajem u źródła |
@@ -176,3 +176,6 @@ Sekcja uzupełniana po kolejnych etapach projektu (Liquibase, SQLcl Projects, sc
 | Model v1.0 | Pakiety w plikach `.pks`/`.pkb`, typowe w firmach, nie są rozpoznawane przez Liquibase jako formatted SQL. Trzeba zmienić nazwy na `.sql` albo dołączać je przez `<sqlFile>` (do sprawdzenia). Ograniczenia z nazwami systemowymi `SYS_Cnnnn` na istniejących bazach dadzą fałszywe różnice przy porównaniach, więc przy inwentaryzacji warto zaplanować nadanie im jawnych nazw. | ✅ rozszerzenia / 🔬 `<sqlFile>` |
 | Konteksty | Dane demo i testowe oznaczać kontekstem i na TEST/PROD zawsze wykluczać (`--contexts=!demo`), najlepiej na stałe w pliku właściwości środowiska. | ✅ |
 | Wdrożenie v1.0 na DEV | Przed każdym wdrożeniem uruchamiać `liquibase status` (niczego nie zmienia, pokazuje, co pójdzie). Po wdrożeniu kodu PL/SQL zawsze sprawdzać `user_objects` i `user_errors`, bo Liquibase nie zgłasza pakietów skompilowanych z błędami. Na istniejących bazach z wieloma pakietami to szczególnie ważne. | ✅ |
+| Pull Request | GitHub nie pozwala autorowi zatwierdzić własnego PR, więc etap (b) z punktu 9 wymaga drugiej osoby (recenzenta). Dla gałęzi `main` warto włączyć regułę „wymagane zatwierdzenie przed scaleniem”. Kod i dokumentację lepiej commitować osobno. | ✅ PR / 🔬 reguła ochrony gałęzi |
+| Wdrożenie v1.0 na TEST | Pierwsze wdrożenie na **puste** środowisko to po prostu `status` → `update`. **Istniejące** środowisko (jak firmowe TEST/PROD) wymaga najpierw porównania, baseline i `changelog-sync` (punkty 2–5), inaczej narzędzie próbowałoby tworzyć istniejące obiekty. Każde środowisko ma osobny plik właściwości z hasłem, poza repozytorium. Przed każdym `update` zawsze podgląd (`status`, `update-sql`). | ✅ puste środowisko / 🔬 istniejące |
+| Porównania środowisk | Sekwencje kolumn identity mają nazwy systemowe (`ISEQ$$_<numer>`), różne na DEV, TEST i PROD. Przy porównaniach (Database Diff, `liquibase diff`) trzeba je odfiltrować lub zignorować, bo to nie jest prawdziwy drift. | ✅ zaobserwowane |
