@@ -207,9 +207,9 @@ W workspace `DESK_A_DEV` (administrator `DEV_ADMIN`) utworzono trzy konta APEX d
 
 Nazwy kont są **takie same jak `UZYTKOWNICY.login`**, dzięki czemu aplikacja może powiązać zalogowanego użytkownika (`:APP_USER`) z wierszem w tabeli i z jego rolą. Adresy e-mail są fikcyjne, a hasło testowe zna tylko użytkowniczka.
 
-### Utworzenie aplikacji ⏳ następny krok
+### Utworzenie aplikacji ✅
 
-Kreator *Create App*:
+Kreator *Create App* (aplikacja `100`, workspace `DESK_A_DEV`):
 
 | Ustawienie | Wartość |
 |---|---|
@@ -221,6 +221,60 @@ Kreator *Create App*:
 | ID aplikacji | `100`, jeśli dostępne |
 
 **ID aplikacji w laboratorium i w firmie:** w firmie aplikacja ma **to samo ID** na DEV, TEST i PROD, bo każde środowisko to osobna instancja APEX. W PoC DEV i TEST to dwa workspace'y w **jednej** instancji APEX, a ID aplikacji musi być unikalne w całej instancji. Dlatego przy imporcie na TEST użyjemy innego ID (np. `200`). To różnica wyłącznie laboratoryjna. Zob. [04-wdrozenie-w-istniejacym-srodowisku.md](04-wdrozenie-w-istniejacym-srodowisku.md), punkt 6.
+
+**Język:** główny język aplikacji to polski, formaty dat też są polskie. Wbudowane teksty APEX (np. *Actions*, *Go*, *Sign Out*) zostają po angielsku, bo zainstalowany jest tylko angielski pakiet językowy. Polski pakiet wymagałby skryptu uruchamianego jako SYS. W PoC to pominięto.
+
+### Powiązanie logowania z tabelą `UZYTKOWNICY` ✅
+
+- **Elementy aplikacji** `G_USER_ID` i `G_ROLA`, z *Session State Protection* = *Restricted – may not be set from browser*. Nikt nie może więc ustawić sobie `G_ROLA=ADMIN` przez adres URL.
+- **Procedura po uwierzytelnieniu** (*Post-Authentication Procedure*) `ustaw_uzytkownika` w schemacie *Oracle APEX Accounts*:
+  ```sql
+  select id, rola into :G_USER_ID, :G_ROLA
+    from uzytkownicy
+   where login = upper(:APP_USER) and aktywny = 'T';
+  -- no_data_found → raise_application_error(-20010, czytelny komunikat)
+  ```
+  Konto APEX bez aktywnego wiersza w `UZYTKOWNICY` nie wejdzie do aplikacji.
+- Sprawdzone: `ZGLASZAJACY01` → `G_USER_ID = 1`, `G_ROLA = ZGLASZAJACY`. Tymczasowy region „Test logowania” na stronie *Home* zniknie, gdy powstanie dashboard.
+
+### Strona 10 „Moje zgłoszenia” ✅
+
+- Raport interaktywny na `V_ZGLOSZENIA` z warunkiem `where zglaszajacy_id = :G_USER_ID` **w zapytaniu SQL**. Filtr działa po stronie bazy, więc użytkownik nie może go usunąć, w przeciwieństwie do filtra raportu interaktywnego.
+- Pokazuje 4 zgłoszenia demo użytkownika `ZGLASZAJACY01`.
+- Przycisk *Nowe* → strona 11 (z wyczyszczeniem pamięci podręcznej strony 11).
+
+### Strona 11 „Nowe zgłoszenie” ✅
+
+- Pola: `P11_TYTUL`, `P11_KATEGORIA_ID` (lista z `kategorie where aktywna = 'T'`, pusta wartość „- wybierz -”, wymagane), `P11_OPIS`.
+- Przycisk *Utwórz* uruchamia proces wywołujący `pkg_zgloszenia.utworz(..., p_zglaszajacy_id => :G_USER_ID)`, a potem wraca na stronę 10.
+- Test: powstało `DF-00041`, status `NOWE`, zgłaszający `ZGLASZAJACY01`, kategoria „Sieć”.
+
+**Zasada:** reguły biznesowe są w pakiecie, który jest wersjonowany przez Liquibase. APEX tylko go wywołuje i nie powiela logiki.
+
+**Dlaczego `DF-00041`, a nie `DF-00022`:** sekwencja identity ma `cache 20`. Wartości z pamięci podręcznej przepadają przy restarcie bazy, a ID 21 zużył wycofany test pakietu. Luki są normalne: sekwencja gwarantuje unikalność, nie ciągłość.
+
+### Eksport aplikacji do Gita ✅
+
+W katalogu `C:\deskflow\repo\apex`, w SQLcl (połączenie `DESKFLOW_A_DEV`):
+```sql
+apex export -applicationid 100 -split -exptype APPLICATION_SOURCE,READABLE_YAML -expOriginalIds -skipExportDate
+```
+
+Wynik: katalog `apex/f100/` (61 plików):
+- `install.sql`: skrypt instalacyjny całej aplikacji;
+- `application/*.sql`: osobny plik na każdą stronę i komponent współdzielony;
+- `readable/*.yaml`: czytelny opis aplikacji, wygodny przy przeglądzie w PR.
+
+Parametry `-skipExportDate` i `-expOriginalIds` ograniczają „szum” w diffach: bez nich każdy eksport zmieniałby datę i identyfikatory w wielu plikach, choć nic się nie zmieniło.
+
+Zmiany są na gałęzi `feature/apex-app-start` w dwóch commitach (aplikacja i dokumentacja). Pull Request jest w przygotowaniu.
+
+### Dalsze kroki ⏳
+
+1. Strona 12: szczegóły zgłoszenia (12a: podgląd i komentarze; 12b: dodawanie komentarza i zmiana statusu).
+2. Kolejka zgłoszeń dla service desku.
+3. Dashboard (zastąpi region testowy na *Home*).
+4. Import na TEST (w laboratorium pod innym ID aplikacji).
 
 ## Środowiska
 
