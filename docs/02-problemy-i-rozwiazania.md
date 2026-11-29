@@ -200,3 +200,16 @@ Dziennik problemów napotkanych podczas budowy środowiska i projektu. Każdy wp
   ```
   Oba zapytania powinny zwrócić 0 wierszy. Przy wdrożeniu v1.0 na DEV tak było.
 - **Wniosek:** samo „UPDATE SUMMARY” Liquibase nie wystarcza. Sprawdzenie `user_objects` i `user_errors` powinno być stałym elementem każdego wdrożenia, docelowo zautomatyzowanym, np. jako ostatni changeset lub krok w skrypcie wdrożeniowym (do sprawdzenia).
+
+---
+
+## 17. SQLcl z `@skrypt.sql` uruchomiony nieinteraktywnie: `IOException: Niepoprawna funkcja`
+
+- **Objaw:** uruchomienie SQLcl ze skryptem (`sqlcl -name ... @skrypt.sql`) z narzędzia, które nie ma konsoli (np. automat, asystent AI, zadanie w tle), kończy się `java.io.IOException: Niepoprawna funkcja`.
+- **Przyczyna:** konsola SQLcl (`SqlclConsole`) wymaga prawdziwej konsoli na standardowym wejściu. Bez niej nie może się zainicjalizować.
+- **Rozwiązanie:** przekazać skrypt przez potok zamiast `@`:
+  ```powershell
+  Get-Content skrypt.sql | sqlcl -S -name DESKFLOW_A_TEST
+  ```
+  Pierwszą linię skryptu zostawić pustą, bo potok z PowerShella dodaje BOM, który psuje pierwsze polecenie (`SP2-0734`).
+- **Wniosek:** przy automatyzacji wdrożeń (np. w CI) SQLcl trzeba uruchamiać w trybie cichym (`-S`) i podawać skrypt przez wejście albo przetestować inne sposoby. To ważne przy planowaniu automatu wdrożeniowego.

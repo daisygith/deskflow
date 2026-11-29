@@ -1,6 +1,6 @@
 # Przygotowanie do prezentacji
 
-Materiał do przedstawienia projektu przełożonemu: krótka ściąga, przebieg pokazu, pytania z odpowiedziami i proste wyjaśnienia pojęć.
+Materiał do przedstawienia projektu: krótka ściąga, przebieg pokazu, pytania z odpowiedziami i proste wyjaśnienia pojęć.
 
 Powtórka materiału z pytaniami kontrolnymi: [06-lekcje.md](06-lekcje.md).
 
@@ -32,8 +32,9 @@ Powtórka materiału z pytaniami kontrolnymi: [06-lekcje.md](06-lekcje.md).
 | 4 | Podgląd SQL bez bazy (`liquibase update-sql`, tryb offline) | „Zanim cokolwiek wdrożę, widzę dokładnie, jaki SQL się wykona.” | ✅ sprawdzone |
 | 5 | `liquibase status`, potem wdrożenie na DEV (`liquibase update`), tabela `DATABASECHANGELOG` w SQL Developerze i `user_errors` | „Najpierw widzę, co pójdzie, potem narzędzie wdraża i zapisuje w bazie, co i kiedy. Na koniec sprawdzam, czy cały kod się skompilował.” | ✅ |
 | 6 | Aplikacja APEX na DEV | „Aplikacja działa na tym, co przyszło z repozytorium.” | ⏳ |
-| 7 | Pull Request: zmiana pakietu na osobnej gałęzi, widok różnic | „Zmiana jest przeglądana przed scaleniem. Konflikt dwóch osób widać od razu, zamiast cichego nadpisania.” | ⏳ (scenariusz 3) |
-| 8 | Wdrożenie na TEST jednym poleceniem, z `--contexts=!demo` | „TEST dostaje dokładnie to, co w repozytorium, bez danych demo.” | ⏳ (scenariusz 1) |
+| 7 | Pull Request na GitHubie: zmiana na osobnej gałęzi, zakładka *Files changed*, komentarz do linii, scalenie | „Zmiana jest przeglądana przed scaleniem. Autor nie może sam zatwierdzić swojego PR, robi to druga osoba.” | ✅ przećwiczone (PR #1) |
+| 7a | Dwie osoby zmieniają ten sam pakiet: konflikt w PR | „Konflikt widać od razu, zamiast cichego nadpisania.” | ⏳ (scenariusz 3) |
+| 8 | Wdrożenie na TEST jednym poleceniem, z `--contexts=!demo` (UPDATE SUMMARY: Run 9, Filtered out 2), potem `liquibase history` | „TEST dostaje dokładnie to, co w repozytorium, bez danych demo. Baza pamięta, co na nią wdrożono.” | ✅ |
 | 9 | Wykrycie zmiany zrobionej bezpośrednio w bazie (drift) | „Jeśli ktoś ominie proces, wykryjemy to.” | ⏳ (scenariusz 4) |
 | 10 | Tabela porównania narzędzi i rekomendacja | „Tak wypadły trzy podejścia, to proponuję.” | ⏳ |
 | 11 | Plan wprowadzenia u nas: etapy a–e z [04-wdrozenie-w-istniejacym-srodowisku.md](04-wdrozenie-w-istniejacym-srodowisku.md) | „Można zacząć od małego kroku, bez zatrzymywania pracy.” | ✅ plan / 🔬 wykonanie |
@@ -42,7 +43,7 @@ Powtórka materiału z pytaniami kontrolnymi: [06-lekcje.md](06-lekcje.md).
 
 ---
 
-## c) Pytania, które może zadać szef
+## c) Pytania, które mogą paść
 
 | Pytanie | Krótka odpowiedź | Stan |
 |---|---|---|

@@ -140,7 +140,58 @@ Plik z hasłem to kopia `liquibase.properties.example` w `C:\deskflow\secrets\de
 
    Po wycofaniu transakcji liczby wierszy się nie zmieniły (20 zgłoszeń, 9 komentarzy). Test zużył jednak wartość 21 z identity. **Luki w numeracji** (np. brak `DF-00021`) są normalne i oczekiwane, bo sekwencje nie cofają się przy rollbacku.
 
-**Stan scenariusza 1:** częściowo. DEV wdrożony z repozytorium. Do zrobienia: commit na gałęzi `feature/model-v1.0`, Pull Request do `main` i wdrożenie na TEST z `--contexts=!demo`. TEST nie będzie miał danych demo, więc także użytkowników aplikacji. Trzeba to rozwiązać przy wdrożeniu.
+### Commit, Pull Request i scalenie ✅
+
+- Dwa osobne commity na gałęzi `feature/model-v1.0`: `affdf9e` (kod: `db/`, `.gitattributes`, `liquibase.properties.example`) i `793c62a` (dokumentacja). Rozdzielanie kodu i dokumentacji ułatwia przegląd i ewentualne wycofanie.
+- Repozytorium opublikowane na GitHubie przez GitHub Desktop: najpierw `main` („Publish repository”), potem gałąź („Publish branch”). GitHub Desktop nazwał repozytorium tak jak folder (`repo`). Nazwę można zmienić w *Settings → Repository name*, a potem zaktualizować adres zdalny.
+- **Pull Request #1** (`main` ← `feature/model-v1.0`): 2 commity, 20 plików, bez konfliktów.
+  - Tytuł i opis wpisane w formularzu tworzenia się nie zapisały. Poprawia się je po utworzeniu: ołówek przy tytule, a przy opisie „…” → *Edit*.
+  - Przegląd w zakładce *Files changed*, z komentarzem do konkretnej linii (*Start a review* → *Review changes* → *Comment*).
+  - **GitHub nie pozwala autorowi zatwierdzić (*Approve*) własnego PR.** W zespole zatwierdza druga osoba (recenzent), a regułę „wymagane zatwierdzenie przed scaleniem” można ustawić dla gałęzi `main` (do pokazania w raporcie).
+  - Scalenie: *Merge pull request* (merge commit `be79eda`), gałąź na GitHubie usunięta. Lokalnie: `git switch main`, `git pull`, `git branch -d feature/model-v1.0`.
+
+Ścieżka „zmiana → PR → przegląd → scalenie” została przećwiczona raz.
+
+### Wdrożenie v1.0 na TEST ✅
+
+Przed wdrożeniem schemat `DESK_A_TEST` był pusty.
+
+1. **Plik właściwości:** `C:\deskflow\secrets\test.liquibase.properties` jako kopia `liquibase.properties.example`. Zmienione tylko `username=DESK_A_TEST` i hasło. `url` jest taki sam jak dla DEV, bo w laboratorium DEV i TEST to dwa schematy w tej samej PDB `DESKFLOW`. W firmie TEST miałby inny `url`.
+2. **Podgląd:**
+   ```powershell
+   liquibase --defaults-file=C:\deskflow\secrets\test.liquibase.properties status --contexts=!demo --verbose
+   ```
+   Wynik: `9 changesets have not been applied to DESK_A_TEST@...`, bez changesetów demo.
+3. **Wdrożenie:**
+   ```powershell
+   liquibase --defaults-file=C:\deskflow\secrets\test.liquibase.properties update --contexts=!demo
+   ```
+   Wynik (UPDATE SUMMARY): `Run: 9`, `Previously run: 0`, `Filtered out: 2` (Context mismatch: 2), `Total: 11`, `Rows affected: 5` (5 kategorii słownikowych).
+4. **Zapisane połączenie SQLcl dla TEST** (hasło wpisuje użytkowniczka, w `sqlcl /nolog`):
+   ```sql
+   conn -save DESKFLOW_A_TEST -savepwd DESK_A_TEST@//localhost:1521/deskflow
+   ```
+   Asystent łączy się przez `sqlcl -name DESKFLOW_A_TEST`, tylko do odczytu.
+5. **Weryfikacja (tylko do odczytu):**
+   - wszystkie obiekty `VALID`: 4 tabele, 9 indeksów, `PKG_ZGLOSZENIA` (specyfikacja i ciało), `TRG_ZGLOSZENIA_AUDYT`, `V_ZGLOSZENIA`, 4 sekwencje identity; `user_errors` = 0;
+   - dane: `KATEGORIE` 5, `UZYTKOWNICY` 0, `ZGLOSZENIA` 0, `KOMENTARZE` 0;
+   - `DATABASECHANGELOG`: 9 wierszy `EXECUTED`, bez kontekstów; blokada (`DATABASECHANGELOGLOCK`) zwolniona.
+
+**Obserwacja:** sekwencje kolumn identity mają nazwy systemowe (`ISEQ$$_<numer>`), różne na każdym środowisku. Porównanie schematów DEV/TEST/PROD pokaże je jako różnice, choć to nie jest prawdziwy drift. Z tego samego powodu ograniczenia mają jawne nazwy.
+
+**Co pamięta, co zostało wdrożone:**
+
+| Pytanie | Gdzie jest odpowiedź |
+|---|---|
+| Co już wdrożono na danej bazie? | `liquibase history` (czyta `DATABASECHANGELOG` tej bazy) |
+| Co jeszcze czeka na wdrożenie? | `liquibase status` |
+| Co zmieniło się w kodzie? | Git (historia commitów, PR) |
+
+Same pliki changelogu nie pamiętają, gdzie i kiedy zostały wdrożone. Tę informację ma tylko baza.
+
+**Stan scenariusza 1:** ✅ ta sama wersja z repozytorium wdrożona na DEV (z danymi demo) i na pusty TEST (bez danych demo), jednym poleceniem na każde środowisko. TEST nie ma użytkowników aplikacji. Trzeba to rozwiązać przed testami aplikacji APEX na TEST.
+
+**Następne kroki:** commit dokumentacji przez gałąź i PR, potem aplikacja APEX na DEV.
 
 ## Środowiska
 

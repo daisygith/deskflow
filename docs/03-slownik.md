@@ -69,3 +69,13 @@ Funkcja SQLcl (`project init / export / stage / release / deploy`) do CI/CD baz 
 ## Drift
 
 Rozjazd między tym, co jest w repozytorium, a tym, co faktycznie jest w bazie. Typowa przyczyna to zmiana wprowadzona bezpośrednio w bazie z pominięciem Gita.
+
+Nie każda różnica to drift. Nazwy nadawane przez Oracle automatycznie (ograniczenia `SYS_Cnnnn`, sekwencje identity `ISEQ$$_<numer>`) różnią się między środowiskami, nawet gdy obiekty są identyczne.
+
+## `liquibase status`, `history` i Git
+
+- **`status`**: co **czeka** na wdrożenie na danej bazie.
+- **`history`**: co **już wdrożono** na danej bazie (z `DATABASECHANGELOG`).
+- **Git**: co **zmieniło się w kodzie**.
+
+Same pliki nie pamiętają, gdzie zostały wdrożone. Tę informację ma tylko baza.

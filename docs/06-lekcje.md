@@ -1,7 +1,7 @@
 # Lekcje – jak działa wersjonowanie w DeskFlow
 
 Notatki z nauki krok po kroku: wyjaśnienia, pytania kontrolne i odpowiedzi.
-Służą do powtórki przed prezentacją dla przełożonego (patrz [05-przygotowanie-do-prezentacji.md](05-przygotowanie-do-prezentacji.md)).
+Służą do powtórki przed prezentacją projektu (patrz [05-przygotowanie-do-prezentacji.md](05-przygotowanie-do-prezentacji.md)).
 
 Przy każdej odpowiedzi jest **moja odpowiedź** (tak, jak odpowiedziałam za pierwszym razem) i **wzorcowa odpowiedź**. Warto zakryć wzorcowe i spróbować odpowiedzieć jeszcze raz.
 
@@ -49,7 +49,7 @@ Jeśli ktoś zmieni stary plik, Liquibase wykryje inną sumę kontrolną i **zat
 **1. Puszczasz `liquibase update` na DEV drugi raz z rzędu, bez zmian w plikach. Co się stanie?**
 
 - *Moja odpowiedź:* Nic się nie stanie – Liquibase pominie wszystko, nie ma obawy, że coś wykona się podwójnie. ✅
-- *Wzorcowa:* Liquibase sprawdzi `DATABASECHANGELOG`, zobaczy, że wszystkie changesety już są, i nic nie wykona. To się nazywa **idempotentność** – to samo polecenie wiele razy daje ten sam wynik. Dla szefa: „ponowne puszczenie wdrożenia jest bezpieczne”.
+- *Wzorcowa:* Liquibase sprawdzi `DATABASECHANGELOG`, zobaczy, że wszystkie changesety już są, i nic nie wykona. To się nazywa **idempotentność** – to samo polecenie wiele razy daje ten sam wynik. Prostymi słowami: „ponowne puszczenie wdrożenia jest bezpieczne”.
 
 **2. Kolega dopisuje kolumnę `telefon` bezpośrednio w `002_uzytkownicy.sql`. Co mu powiesz?**
 
@@ -103,7 +103,7 @@ Przy każdej zmianie zgłoszenia ustawia `zaktualizowano = sysdate`. Też `runOn
 
 ### Co to daje w Gicie
 
-W Pull Requeście ze zmianą pakietu przełożony widzi **tylko zmienione linijki** w `pkg_zgloszenia_body.sql`, z autorem i datą. To odpowiedź na problem „nie wiadomo, co zniknęło”.
+W Pull Requeście ze zmianą pakietu recenzent widzi **tylko zmienione linijki** w `pkg_zgloszenia_body.sql`, z autorem i datą. To odpowiedź na problem „nie wiadomo, co zniknęło”.
 
 ### Pytania kontrolne – lekcja 2
 
@@ -181,3 +181,43 @@ Zgłoszenia demo są wstawiane prosto do tabeli, bo potrzebujemy zgłoszeń „z
 
 - *Moja odpowiedź:* Bo w `.gitignore` jest `liquibase.properties` i zostaną zignorowane. ⚠️ *To opis mechanizmu, a nie powód.*
 - *Wzorcowa:* Bo hasło w repo widzi **każdy, kto ma dostęp do repo** (a nasze będzie publiczne na GitHubie). Do tego Git pamięta **całą historię** – nawet jeśli hasło potem usuniemy, zostaje w starych commitach. W firmie dochodzi jeszcze to, że hasła do TEST i PROD nie powinien znać każdy programista. `.gitignore` to tylko siatka bezpieczeństwa, żeby taki plik nie trafił do repo przez przypadek.
+
+## Lekcja 4. Pierwsze wdrożenie na TEST
+
+### Co zrobiłyśmy
+
+1. **Plik z hasłem dla TEST** – kopia `liquibase.properties.example` w `C:\deskflow\secrets\test.liquibase.properties`. Zmienione tylko `username=DESK_A_TEST` i hasło. `url` ten sam co dla DEV, bo u nas DEV i TEST to dwa schematy w tej samej bazie. W firmie TEST byłby na innym serwerze, więc zmieniłby się też `url`.
+2. **Podgląd** (niczego nie zmienia): `status --contexts=!demo --verbose` → 9 changesetów do wdrożenia na `DESK_A_TEST`, bez danych demo.
+3. **Wdrożenie**: `update --contexts=!demo` → `Run: 9`, `Filtered out: 2` (*Context mismatch* – pominięte dane demo), `Rows affected: 5` (5 kategorii).
+4. **Sprawdzenie** przez zapisane połączenie SQLcl `DESKFLOW_A_TEST`: wszystkie obiekty `VALID`, 0 błędów kompilacji, 5 kategorii, 0 użytkowników i zgłoszeń, 9 wierszy w `DATABASECHANGELOG`.
+
+### Gdzie widać, „co się zmieniło”
+
+| Pytanie | Gdzie odpowiedź |
+|---|---|
+| Co się zmieniło w **kodzie**, kto, kiedy? | Git (historia commitów, Pull Request) |
+| Co już **wdrożono** na danej bazie? | Tabela `DATABASECHANGELOG`, komenda `liquibase history` |
+| Co **czeka** na wdrożenie? | `liquibase status` |
+
+Same pliki w `db/` nie pamiętają, gdzie je wdrożono. Te same pliki, a **każda baza sama pamięta, na jakim jest etapie**.
+
+### Ciekawostka: nazwy sekwencji
+
+Kolumny `identity` dostają sekwencje o nazwach nadawanych przez Oracle (`ISEQ$$_81272`…). Na DEV i TEST te numery są inne. Przy porównywaniu schematów (`diff`) wyjdą jako różnice, ale to **nie jest prawdziwy dryf**. Z tego samego powodu ograniczeniom nadajemy nazwy sami (`zgloszenia_pk`), a nie zostawiamy `SYS_C...`.
+
+### Pytania kontrolne – lekcja 4
+
+**1. Po co puszczamy `status` przed `update`, skoro `update` i tak pokaże, co wykonał?**
+
+- *Moja odpowiedź:* „Po nic?” ❌ *Pułapka w pytaniu: `update` pokazuje wynik **po fakcie**, a wtedy jest już za późno na „ups, zła baza”.*
+- *Wzorcowa:* Bo `status` niczego nie zmienia. Widzimy z góry, **na którą bazę i schemat** idziemy (`DESK_A_TEST@...`) i **co** się wykona (9 changesetów, bez demo). Jeśli coś się nie zgadza (zły plik z hasłem, zapomniany `--contexts`), przerywamy, zanim cokolwiek trafi do bazy. `update` pokazuje to dopiero po fakcie.
+
+**2. W wyniku `update` było `Filtered out: 2`. Czy to błąd?**
+
+- *Moja odpowiedź:* Pominięte dane demo, nie błąd. Przy 0 nic nie zostałoby pominięte. ✅ *Do dodania: „nic nie pominięto” na TEST = dane demo trafiły na TEST, czyli **problem** (zapomniany `--contexts=!demo`).*
+- *Wzorcowa:* Nie. To dwa changesety z danymi demo (`context:demo`), celowo pominięte przez `--contexts=!demo`. Gdyby tam było `0`, to znak, że dane demo poszły na TEST.
+
+**3. Ktoś z zespołu pyta: „Skąd wiesz, że TEST jest w tej samej wersji co DEV?”**
+
+- *Moja odpowiedź:* „Nie wiem, w pliku `test.liquibase`?” ❌ *Ten plik mówi tylko, **dokąd** się łączyć (adres, użytkownik, hasło). Nie wie nic o wersji – ten sam plik pasuje do pustej bazy i do bazy po 100 wdrożeniach.* Po chwili sama doszłam: „A nie w tabeli!” ✅ – czyli w `DATABASECHANGELOG`.
+- *Wzorcowa:* Oba schematy wdrożono z tego samego commita w `main`. `liquibase status` na obu pokazuje 0 changesetów do wdrożenia, a `DATABASECHANGELOG` na obu ma te same changesety (DEV ma dodatkowo 2 z danymi demo, co jest zamierzone).
