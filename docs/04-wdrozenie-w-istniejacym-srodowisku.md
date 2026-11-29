@@ -107,6 +107,9 @@ Istniejące bazy **już mają** obiekty z baseline. Nie wolno ich tworzyć ponow
   - `apex_application_install` (ustawienie workspace, ID aplikacji, offsetu ID komponentów, schematu) przed uruchomieniem skryptu instalacyjnego,
   - albo odpowiednie opcje importu w SQLcl.
 - **Wersje APEX** muszą być zgodne między środowiskami. Eksportu z nowszego patch setu nie da się zaimportować do starszego.
+- **Konta użytkowników końcowych** (konta APEX w workspace) nie są częścią eksportu aplikacji. Na każdym środowisku trzeba je utworzyć osobno albo korzystać z zewnętrznego uwierzytelniania. Jeśli aplikacja wiąże `:APP_USER` z tabelą użytkowników, nazwy kont muszą odpowiadać danym w tej tabeli na każdym środowisku.
+
+> **Ograniczenie laboratorium – ID aplikacji:** w firmie DEV, TEST i PROD to osobne instancje APEX, więc aplikacja ma na nich **to samo ID**. To zalecany układ: te same adresy URL i linki, eksport i import bez zmiany ID. W PoC DEV i TEST to dwa workspace'y w **jednej** instancji, a ID aplikacji musi być unikalne w instancji, więc na TEST importujemy pod innym ID (np. 100 na DEV, 200 na TEST). Wnioski z tego importu dotyczą techniki nadpisywania ID. **W firmie należy zachować identyczne ID** na wszystkich środowiskach.
 
 Do sprawdzenia w PoC: który sposób importu z nadpisaniem ID i workspace działa najprościej i czy da się go włączyć do changelogu (scenariusz 6).
 

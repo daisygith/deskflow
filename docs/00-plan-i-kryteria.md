@@ -191,7 +191,36 @@ Same pliki changelogu nie pamiętają, gdzie i kiedy zostały wdrożone. Tę inf
 
 **Stan scenariusza 1:** ✅ ta sama wersja z repozytorium wdrożona na DEV (z danymi demo) i na pusty TEST (bez danych demo), jednym poleceniem na każde środowisko. TEST nie ma użytkowników aplikacji. Trzeba to rozwiązać przed testami aplikacji APEX na TEST.
 
-**Następne kroki:** commit dokumentacji przez gałąź i PR, potem aplikacja APEX na DEV.
+Dokumentacja wdrożenia na TEST trafiła do `main` przez PR #2 (gałąź usunięta po scaleniu).
+
+## Aplikacja APEX na DEV 🔄 w trakcie
+
+### Konta użytkowników aplikacji ✅
+
+W workspace `DESK_A_DEV` (administrator `DEV_ADMIN`) utworzono trzy konta APEX dla użytkowników końcowych, bez uprawnień administratora i dewelopera:
+
+| Konto APEX | Rola w aplikacji |
+|---|---|
+| `ZGLASZAJACY01` | zgłaszający |
+| `ODBIERAJACY_SD01` | pracownik service desku |
+| `ADMIN01` | administrator aplikacji |
+
+Nazwy kont są **takie same jak `UZYTKOWNICY.login`**, dzięki czemu aplikacja może powiązać zalogowanego użytkownika (`:APP_USER`) z wierszem w tabeli i z jego rolą. Adresy e-mail są fikcyjne, a hasło testowe zna tylko użytkowniczka.
+
+### Utworzenie aplikacji ⏳ następny krok
+
+Kreator *Create App*:
+
+| Ustawienie | Wartość |
+|---|---|
+| Nazwa | `DeskFlow` |
+| Strony | tylko *Home* (kolejne strony dodajemy ręcznie) |
+| Features | żadne |
+| Uwierzytelnianie | Oracle APEX Accounts |
+| Język | polski |
+| ID aplikacji | `100`, jeśli dostępne |
+
+**ID aplikacji w laboratorium i w firmie:** w firmie aplikacja ma **to samo ID** na DEV, TEST i PROD, bo każde środowisko to osobna instancja APEX. W PoC DEV i TEST to dwa workspace'y w **jednej** instancji APEX, a ID aplikacji musi być unikalne w całej instancji. Dlatego przy imporcie na TEST użyjemy innego ID (np. `200`). To różnica wyłącznie laboratoryjna. Zob. [04-wdrozenie-w-istniejacym-srodowisku.md](04-wdrozenie-w-istniejacym-srodowisku.md), punkt 6.
 
 ## Środowiska
 
