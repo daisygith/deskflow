@@ -1,0 +1,37 @@
+---
+- # ====== Authentication: Oracle APEX Accounts ================
+  id: 2809396430098253
+  identification: 
+    name: Oracle APEX Accounts
+
+  subscription: 
+    version-number: 49639812
+
+  settings: 
+    type: Oracle APEX Accounts
+
+  source: 
+    pl/sql-code: |
+      procedure ustaw_uzytkownika is
+      begin
+          select id, rola
+            into :G_USER_ID, :G_ROLA
+            from uzytkownicy
+           where login   = upper(:APP_USER)
+             and aktywny = 'T';
+      exception
+          when no_data_found then
+              raise_application_error(-20010,
+                  'Konto ' || :APP_USER || ' nie jest aktywnym użytkownikiem DeskFlow.');
+      end;
+
+  session-not-valid: 
+    redirect-to: Login Page
+
+  login-processing: 
+    post-authentication-procedure-name: ustaw_uzytkownika
+    switch-in-session: false
+
+  real-application-security: 
+    ras-mode: Disabled
+

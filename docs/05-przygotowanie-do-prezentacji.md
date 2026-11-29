@@ -31,7 +31,8 @@ Powtórka materiału z pytaniami kontrolnymi: [06-lekcje.md](06-lekcje.md).
 | 3 | `db/changelog-master.xml` i jeden plik tabeli z `--changeset` i `--rollback` | „To jest spis zmian. Narzędzie wykonuje je po kolei i wie, które już poszły.” | 🔄 |
 | 4 | Podgląd SQL bez bazy (`liquibase update-sql`, tryb offline) | „Zanim cokolwiek wdrożę, widzę dokładnie, jaki SQL się wykona.” | ✅ sprawdzone |
 | 5 | `liquibase status`, potem wdrożenie na DEV (`liquibase update`), tabela `DATABASECHANGELOG` w SQL Developerze i `user_errors` | „Najpierw widzę, co pójdzie, potem narzędzie wdraża i zapisuje w bazie, co i kiedy. Na koniec sprawdzam, czy cały kod się skompilował.” | ✅ |
-| 6 | Aplikacja APEX na DEV | „Aplikacja działa na tym, co przyszło z repozytorium.” | ⏳ |
+| 6 | Aplikacja APEX na DEV, zalogowanie jako `ZGLASZAJACY01` i `ODBIERAJACY_SD01` | „Aplikacja działa na tym, co przyszło z repozytorium. Każda rola widzi co innego.” | 🔄 w trakcie (strony 10–11 gotowe) |
+| 6a | Katalog `apex/f100/` w repo: plik strony i plik `readable/*.yaml` | „Aplikacja APEX też jest w Gicie, każda strona osobno, więc w PR widać, co zmieniło się na której stronie.” | ✅ |
 | 7 | Pull Request na GitHubie: zmiana na osobnej gałęzi, zakładka *Files changed*, komentarz do linii, scalenie | „Zmiana jest przeglądana przed scaleniem. Autor nie może sam zatwierdzić swojego PR, robi to druga osoba.” | ✅ przećwiczone (PR #1) |
 | 7a | Dwie osoby zmieniają ten sam pakiet: konflikt w PR | „Konflikt widać od razu, zamiast cichego nadpisania.” | ⏳ (scenariusz 3) |
 | 8 | Wdrożenie na TEST jednym poleceniem, z `--contexts=!demo` (UPDATE SUMMARY: Run 9, Filtered out 2), potem `liquibase history` | „TEST dostaje dokładnie to, co w repozytorium, bez danych demo. Baza pamięta, co na nią wdrożono.” | ✅ |

@@ -213,3 +213,21 @@ Dziennik problemów napotkanych podczas budowy środowiska i projektu. Każdy wp
   ```
   Pierwszą linię skryptu zostawić pustą, bo potok z PowerShella dodaje BOM, który psuje pierwsze polecenie (`SP2-0734`).
 - **Wniosek:** przy automatyzacji wdrożeń (np. w CI) SQLcl trzeba uruchamiać w trybie cichym (`-S`) i podawać skrypt przez wejście albo przetestować inne sposoby. To ważne przy planowaniu automatu wdrożeniowego.
+
+---
+
+## 18. Luki w numeracji zgłoszeń (`DF-00041` zamiast `DF-00022`)
+
+- **Objaw:** pierwsze zgłoszenie utworzone w aplikacji dostało numer `DF-00041`, choć w tabeli było 20 zgłoszeń.
+- **Przyczyna:** sekwencja identity ma domyślnie `cache 20`, a przy restarcie bazy wartości z pamięci podręcznej przepadają. Do tego ID 21 zużył test pakietu, który został wycofany (rollback nie cofa sekwencji).
+- **Rozwiązanie:** brak potrzeby. To zachowanie zgodne z projektem Oracle.
+- **Wniosek:** sekwencje gwarantują **unikalność**, a nie **ciągłość**. Jeśli biznes wymagałby numeracji bez luk (np. faktury), trzeba ją realizować osobnym mechanizmem, nie sekwencją.
+
+---
+
+## 19. Wbudowane teksty APEX po angielsku mimo języka polskiego
+
+- **Objaw:** aplikacja ma język główny polski, ale przyciski i menu wbudowane w APEX (*Actions*, *Go*, *Sign Out*) są po angielsku.
+- **Przyczyna:** zainstalowano tylko angielski pakiet językowy APEX. Tłumaczenia tekstów wbudowanych są w osobnych pakietach językowych.
+- **Rozwiązanie:** w PoC pominięte. Polski pakiet instaluje się skryptem z katalogu instalatora APEX, uruchamianym jako SYS.
+- **Wniosek:** na środowiskach firmowych zainstalowane pakiety językowe powinny być takie same, inaczej aplikacja wygląda różnie na DEV, TEST i PROD.

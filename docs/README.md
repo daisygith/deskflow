@@ -29,7 +29,8 @@ Projekt porównuje trzy podejścia: **Liquibase**, **SQLcl Projects** (narzędzi
 | Model v1.0 wdrożony na DEV przez Liquibase (11 changesetów, obiekty VALID, reguły pakietu 12/12) | ✅ gotowe |
 | Commity, publikacja na GitHubie, PR #1 przejrzany i scalony do `main` | ✅ gotowe |
 | Wdrożenie v1.0 na TEST (`--contexts=!demo`), zapisane połączenie SQLcl dla TEST | ✅ gotowe |
-| Commit dokumentacji (gałąź + PR), potem aplikacja APEX na DEV | ⏳ następny krok |
+| Dokumentacja wdrożenia na TEST scalona (PR #2) | ✅ gotowe |
+| Aplikacja APEX na DEV: konta, aplikacja 100, logowanie z rolą, strony 10–11, eksport do Gita ✅; strona 12, kolejka, dashboard ⏳ | 🔄 w trakcie |
 | Aplikacja DeskFlow (DEV) | ⏳ później |
 | Wersjonowanie i scenariusze testowe | ⏳ później |
 | Raport porównawczy i rekomendacja | ⏳ później |

@@ -107,6 +107,15 @@ Istniejące bazy **już mają** obiekty z baseline. Nie wolno ich tworzyć ponow
   - `apex_application_install` (ustawienie workspace, ID aplikacji, offsetu ID komponentów, schematu) przed uruchomieniem skryptu instalacyjnego,
   - albo odpowiednie opcje importu w SQLcl.
 - **Wersje APEX** muszą być zgodne między środowiskami. Eksportu z nowszego patch setu nie da się zaimportować do starszego.
+- **Konta użytkowników końcowych** (konta APEX w workspace) nie są częścią eksportu aplikacji. Na każdym środowisku trzeba je utworzyć osobno albo korzystać z zewnętrznego uwierzytelniania. Jeśli aplikacja wiąże `:APP_USER` z tabelą użytkowników, nazwy kont muszą odpowiadać danym w tej tabeli na każdym środowisku.
+
+> **Ograniczenie laboratorium – ID aplikacji:** w firmie DEV, TEST i PROD to osobne instancje APEX, więc aplikacja ma na nich **to samo ID**. To zalecany układ: te same adresy URL i linki, eksport i import bez zmiany ID. W PoC DEV i TEST to dwa workspace'y w **jednej** instancji, a ID aplikacji musi być unikalne w instancji, więc na TEST importujemy pod innym ID (np. 100 na DEV, 200 na TEST). Wnioski z tego importu dotyczą techniki nadpisywania ID. **W firmie należy zachować identyczne ID** na wszystkich środowiskach.
+
+**Eksport do repozytorium (sprawdzone na DEV):**
+- Eksport dotyczy **jednej aplikacji**. Przy kilku aplikacjach każda ma osobny katalog (`apex/f<ID>/`).
+- Eksport `-split` daje osobny plik na każdą stronę, więc w PR widać zmiany per strona. `READABLE_YAML` dodaje czytelną wersję do przeglądu.
+- **Zespół powinien uzgodnić jedno polecenie eksportu** z tymi samymi parametrami (np. `-split -exptype APPLICATION_SOURCE,READABLE_YAML -expOriginalIds -skipExportDate`), najlepiej zapisane w skrypcie w repo. Różne parametry u różnych osób dają duże, „hałaśliwe” diffy.
+- **Dwie osoby edytujące tę samą stronę APEX** = konflikt w pliku tej strony. Na wspólnym DEV zapobiegają temu blokady stron w App Builderze (*page locks*). Warto je stosować od pierwszego dnia.
 
 Do sprawdzenia w PoC: który sposób importu z nadpisaniem ID i workspace działa najprościej i czy da się go włączyć do changelogu (scenariusz 6).
 
@@ -179,3 +188,4 @@ Sekcja uzupełniana po kolejnych etapach projektu (Liquibase, SQLcl Projects, sc
 | Pull Request | GitHub nie pozwala autorowi zatwierdzić własnego PR, więc etap (b) z punktu 9 wymaga drugiej osoby (recenzenta). Dla gałęzi `main` warto włączyć regułę „wymagane zatwierdzenie przed scaleniem”. Kod i dokumentację lepiej commitować osobno. | ✅ PR / 🔬 reguła ochrony gałęzi |
 | Wdrożenie v1.0 na TEST | Pierwsze wdrożenie na **puste** środowisko to po prostu `status` → `update`. **Istniejące** środowisko (jak firmowe TEST/PROD) wymaga najpierw porównania, baseline i `changelog-sync` (punkty 2–5), inaczej narzędzie próbowałoby tworzyć istniejące obiekty. Każde środowisko ma osobny plik właściwości z hasłem, poza repozytorium. Przed każdym `update` zawsze podgląd (`status`, `update-sql`). | ✅ puste środowisko / 🔬 istniejące |
 | Porównania środowisk | Sekwencje kolumn identity mają nazwy systemowe (`ISEQ$$_<numer>`), różne na DEV, TEST i PROD. Przy porównaniach (Database Diff, `liquibase diff`) trzeba je odfiltrować lub zignorować, bo to nie jest prawdziwy drift. | ✅ zaobserwowane |
+| Aplikacja APEX: eksport | Eksport `-split` + `READABLE_YAML` daje przeglądalne zmiany per strona. Konta użytkowników workspace nie są w eksporcie. Jedno uzgodnione polecenie eksportu dla całego zespołu. Blokady stron na wspólnym DEV. Logika biznesowa w pakietach (wersjonowanych przez Liquibase), a APEX tylko je wywołuje, dzięki czemu mniej kodu „ukrywa się” w eksporcie aplikacji. | ✅ eksport DEV / 🔬 import na TEST |

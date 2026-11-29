@@ -1,0 +1,27 @@
+---
+- # ====== Application Item: G_USER_ID =========================
+  id: 2825380373114434
+  identification: 
+    name: G_USER_ID
+    scope: Application
+
+  security: 
+    session-state-protection: Restricted - May not be set from browser
+    escape-special-characters: true
+
+  subscription: 
+    version-number: 49638327
+
+- # ====== Application Item: G_ROLA ============================
+  id: 2825559278115560
+  identification: 
+    name: G_ROLA
+    scope: Application
+
+  security: 
+    session-state-protection: Restricted - May not be set from browser
+    escape-special-characters: true
+
+  subscription: 
+    version-number: 49638353
+
